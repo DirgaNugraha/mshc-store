@@ -1,0 +1,27 @@
+# .github/workflows/sync-sheets.yml
+# Sinkronisasi otomatis stok dari Google Sheets ke Supabase tiap 5 menit.
+# Bisa juga dijalankan manual lewat tab "Run workflow" (workflow_dispatch).
+#
+# Secrets repository yang wajib diisi (Settings > Secrets and variables > Actions):
+#   SYNC_URL    : URL function di Vercel, mis. https://<app>.vercel.app/api/sync-sheets
+#   CRON_SECRET : rahasia yang sama dengan env CRON_SECRET di Vercel
+
+name: Sync Stok Google Sheets
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Panggil endpoint sync
+        run: |
+          curl -sf -X POST "$SYNC_URL" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            --max-time 60
+        env:
+          SYNC_URL: ${{ secrets.SYNC_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
